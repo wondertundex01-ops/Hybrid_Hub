@@ -1,0 +1,27 @@
+# GitHub Pages Configuration
+baseurl: "/Hybrid_Hub"
+url: "https://wondertundex01-ops.github.io"
+
+# Site settings
+title: Hybrid Entertainment Hub
+description: Afro Entertainment Hub - Where culture meets rhythm
+
+# Build settings
+markdown: kramdown
+highlighter: rouge
+permalink: pretty
+
+# Include files
+include:
+  - _pages
+  - _posts
+
+# Exclude files
+exclude:
+  - node_modules
+  - .gitignore
+  - README.md
+  - package.json
+  - package-lock.json
+  - backend/
+  - .vscode/
