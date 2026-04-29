@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Albums - Hybrid Entertainment Hub</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-brands/css/uicons-brands.css">
+    <style>
+        .albums-page {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        
+        .page-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--primary-color);
+        }
+        
+        .albums-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .album-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+        }
+        
+        .album-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-hover);
+        }
+        
+        .album-cover {
+            width: 100%;
+            height: 300px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .album-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+        }
+        
+        .album-info {
+            padding: 1.5rem;
+        }
+        
+        .album-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+        
+        .album-artist {
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
+        }
+        
+        .listen-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #1DB954, #1ed760);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+        
+        .listen-btn:hover {
+            background: linear-gradient(135deg, #1ed760, #1DB954);
+            transform: scale(1.02);
+        }
+        
+        .spotify-icon {
+            width: 20px;
+            height: 20px;
+        }
+        
+        .album-number {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .albums-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                gap: 1rem;
+            }
+            
+            .albums-page {
+                padding: 1rem;
+            }
+            
+            .page-header h2 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <nav class="nav-container">
+            <div class="logo">
+                <h1><i class="fi fi-rr-music logo-icon"></i> Hybrid Hub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="music.html">Music</a></li>
+                <li><a href="albums.html" class="active">Albums</a></li>
+                <li><a href="events.html">Events</a></li>
+                <li><a href="memes.html">Memes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="albums-page">
+        <section class="page-header">
+            <h2><i class="fi fi-rr-album"></i> Featured Albums</h2>
+            <p>Click "Listen Now" to open these amazing albums on Spotify</p>
+        </section>
+
+        <div class="albums-grid" id="albumsGrid">
+            <!-- Albums will be loaded here -->
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const albums = [
+                {
+                    id: '2O9VJaLSnwjZ2HPpMaVoPU',
+                    title: 'Work Of Art',
+                    artist: 'Asake',
+                    coverUrl: '../../Cover/download (12).jpg',
+                    spotifyUrl: 'https://open.spotify.com/album/2O9VJaLSnwjZ2HPpMaVoPU'
+                },
+                {
+                    id: '6lI21W76LD0S3vC55GrfSS',
+                    title: 'Made In Lagos',
+                    artist: 'Wizkid',
+                    coverUrl: '../../Cover/download (13).jpg',
+                    spotifyUrl: 'https://open.spotify.com/album/6lI21W76LD0S3vC55GrfSS'
+                },
+                {
+                    id: '6HpMdN52TfJAwVbmkrFeBN',
+                    title: 'Timeless',
+                    artist: 'Davido',
+                    coverUrl: '../../Cover/download (14).jpg',
+                    spotifyUrl: 'https://open.spotify.com/album/6HpMdN52TfJAwVbmkrFeBN'
+                },
+                {
+                    id: '0xrTH9uvOL1BoFAOR61zTG',
+                    title: 'I Told Them...',
+                    artist: 'Burna Boy',
+                    coverUrl: '../../Cover/download (15).jpg',
+                    spotifyUrl: 'https://open.spotify.com/album/0xrTH9uvOL1BoFAOR61zTG'
+                },
+                {
+                    id: '1W25XYjRQPob14CkgOYVms',
+                    title: 'Rave and Roses',
+                    artist: 'Rema',
+                    coverUrl: '../../Cover/download (16).jpg',
+                    spotifyUrl: 'https://open.spotify.com/album/1W25XYjRQPob14CkgOYVms'
+                },
+                {
+                    id: '1JzjwUKkPsdHg1SQ7qa5hc',
+                    title: 'Boy Alone',
+                    artist: 'Omah Lay',
+                    coverUrl: '',
+                    spotifyUrl: 'https://open.spotify.com/album/1JzjwUKkPsdHg1SQ7qa5hc'
+                },
+                {
+                    id: '1FGGv0vvSTerGQ91Mkvf9p',
+                    title: 'The Year I Turned 21',
+                    artist: 'Ayra Starr',
+                    coverUrl: '',
+                    spotifyUrl: 'https://open.spotify.com/album/1FGGv0vvSTerGQ91Mkvf9p'
+                }
+            ];
+
+            function renderAlbums() {
+                const albumsGrid = document.getElementById('albumsGrid');
+                
+                albums.forEach((album, index) => {
+                    const albumCard = document.createElement('div');
+                    albumCard.className = 'album-card';
+                    albumCard.setAttribute('data-aos', 'fade-up');
+                    albumCard.setAttribute('data-aos-delay', index * 100);
+                    albumCard.style.cursor = 'pointer';
+                    
+                    albumCard.innerHTML = `
+                        <div class="album-number">${index + 1}</div>
+                        <div class="album-cover">
+                            <img src="${album.coverUrl}" alt="${album.title} - ${album.artist}" onerror="this.style.display='none'; this.parentElement.innerHTML='<i class=\\'fi fi-rr-album\\'></i>'">
+                        </div>
+                        <div class="album-info">
+                            <h3 class="album-title">${album.title}</h3>
+                            <p class="album-artist">${album.artist}</p>
+                            <button class="listen-btn" onclick="event.stopPropagation(); window.open('${album.spotifyUrl}', '_blank')">
+                                <i class="fi fi-brands-spotify"></i>
+                                Listen Now
+                            </button>
+                        </div>
+                    `;
+                    
+                    // Add click handler to navigate to album detail page
+                    albumCard.addEventListener('click', (e) => {
+                        if (!e.target.classList.contains('listen-btn')) {
+                            const albumData = {
+                                id: album.id,
+                                spotifyId: album.id,
+                                title: album.title,
+                                artist: album.artist,
+                                imageUrl: album.coverUrl,
+                                spotifyUrl: album.spotifyUrl,
+                                releaseDate: new Date().toISOString().split('T')[0],
+                                totalTracks: 10,
+                                tracks: []
+                            };
+                            
+                            sessionStorage.setItem(`album_${album.id}`, JSON.stringify(albumData));
+                            window.location.href = `album-detail.html?id=${album.id}`;
+                        }
+                    });
+                    
+                    albumsGrid.appendChild(albumCard);
+                });
+            }
+
+            renderAlbums();
+        });
+    </script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>AOS.init({ duration: 800, once: true, offset: 50 });</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Events - Hybrid Entertainment Hub</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-brands/css/uicons-brands.css">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="nav-container">
+            <div class="logo">
+                <h1><i class="fi fi-rr-music logo-icon"></i> Hybrid Hub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fi fi-rr-home nav-icon"></i> Home</a></li>
+                <li><a href="music.html"><i class="fi fi-rr-music nav-icon"></i> Music</a></li>
+                <li><a href="events.html" class="active"><i class="fi fi-rr-calendar nav-icon"></i> Events</a></li>
+                <li><a href="memes.html"><i class="fi fi-rr-laugh nav-icon"></i> Memes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="events-page">
+        <section class="page-header">
+            <h2><i class="fi fi-rr-calendar"></i> Discover Amazing Events</h2>
+            <div class="search-container">
+                <input type="text" id="eventSearch" placeholder="Search for events, venues, categories..." class="search-input">
+                <button id="searchBtn" class="search-btn"><i class="fi fi-rr-search"></i> Search</button>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="filter-tabs">
+                <button class="tab-btn active" data-filter="all">All Events</button>
+                <button class="tab-btn" data-filter="music">Music</button>
+                <button class="tab-btn" data-filter="comedy">Comedy</button>
+                <button class="tab-btn" data-filter="sports">Sports</button>
+                <button class="tab-btn" data-filter="art">Art</button>
+            </div>
+
+            <div id="eventsGrid" class="events-grid">
+                <!-- Events will be loaded here -->
+            </div>
+
+            <div id="loadingIndicator" class="loading-indicator">
+                <div class="spinner"></div>
+                <p>Loading events...</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="eventModal" class="modal hidden">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <div id="eventDetails"></div>
+        </div>
+    </div>
+
+    <div id="musicPlayer" class="music-player hidden">
+        <div class="player-content">
+            <div class="track-info">
+                <img id="playerImage" src="" alt="Album art">
+                <div class="track-details">
+                    <h4 id="playerTitle">-</h4>
+                    <p id="playerArtist">-</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button id="prevBtn" class="control-btn" aria-label="Previous"><i class="fi fi-rr-step-backward"></i></button>
+                <button id="playPauseBtn" class="control-btn" aria-label="Play"><i class="fi fi-rr-play"></i></button>
+                <button id="nextBtn" class="control-btn" aria-label="Next"><i class="fi fi-rr-step-forward"></i></button>
+            </div>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-control">
+                <span><i class="fi fi-rr-volume-up"></i></span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.7">
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/player.js"></script>
+    <script src="../js/motion.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            let currentEvents = [];
+
+            await loadEvents();
+
+            document.getElementById('eventSearch').addEventListener('keypress', async (e) => {
+                if (e.key === 'Enter') {
+                    const query = e.target.value.trim();
+                    await searchEvents(query);
+                }
+            });
+
+            document.getElementById('searchBtn').addEventListener('click', async () => {
+                const query = document.getElementById('eventSearch').value.trim();
+                await searchEvents(query);
+            });
+
+            document.querySelectorAll('.tab-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    await loadEvents(btn.dataset.filter);
+                });
+            });
+
+            async function loadEvents(category = 'all') {
+                try {
+                    UI.showLoading('loadingIndicator');
+                    const data = await API.getEvents(category !== 'all' ? { category } : {});
+                    currentEvents = data.events;
+                    UI.renderEventsGrid(data.events, 'eventsGrid');
+                    UI.hideLoading('loadingIndicator');
+                } catch (error) {
+                    console.error('Error loading events:', error);
+                    UI.hideLoading('loadingIndicator');
+                }
+            }
+
+            async function searchEvents(query) {
+                try {
+                    UI.showLoading('loadingIndicator');
+                    const filteredEvents = currentEvents.filter((event) =>
+                        event.title.toLowerCase().includes(query.toLowerCase()) ||
+                        event.location.toLowerCase().includes(query.toLowerCase()) ||
+                        event.category.toLowerCase().includes(query.toLowerCase())
+                    );
+                    UI.renderEventsGrid(filteredEvents, 'eventsGrid');
+                    UI.hideLoading('loadingIndicator');
+                } catch (error) {
+                    console.error('Error searching events:', error);
+                    UI.hideLoading('loadingIndicator');
+                }
+            }
+
+            document.addEventListener('click', async (e) => {
+                if (e.target.classList.contains('event-card') || e.target.closest('.event-card')) {
+                    const card = e.target.classList.contains('event-card') ? e.target : e.target.closest('.event-card');
+                    const eventId = card.dataset.eventId;
+                    await showEventDetails(eventId);
+                }
+            });
+
+            document.querySelector('.close-modal').addEventListener('click', () => {
+                document.getElementById('eventModal').classList.add('hidden');
+            });
+
+            async function showEventDetails(eventId) {
+                try {
+                    const event = await API.getEvent(eventId);
+                    UI.renderEventDetails(event, 'eventDetails');
+                    document.getElementById('eventModal').classList.remove('hidden');
+                } catch (error) {
+                    console.error('Error loading event details:', error);
+                }
+            }
+        });
+    </script>
+</body>
+</html>

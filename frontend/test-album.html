@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Album Functionality</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-btn { background: #1DB954; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin: 10px; }
+        .test-btn:hover { background: #1ed760; }
+    </style>
+</head>
+<body>
+    <h1>Test Album Links</h1>
+    <p>Click these buttons to test if Spotify links work:</p>
+    
+    <button class="test-btn" onclick="window.open('https://open.spotify.com/album/2O9VJaLSnwjZ2HPpMaVoPU', '_blank')">
+        Work Of Art - Asake
+    </button>
+    
+    <button class="test-btn" onclick="window.open('https://open.spotify.com/album/6lI21W76LD0S3vC55GrfSS', '_blank')">
+        Made In Lagos - Wizkid
+    </button>
+    
+    <button class="test-btn" onclick="window.open('https://open.spotify.com/album/6HpMdN52TfJAwVbmkrFeBN', '_blank')">
+        Timeless - Davido
+    </button>
+    
+    <hr>
+    
+    <h2>Test Album Detail Navigation</h2>
+    <p>Click this to test album detail page:</p>
+    
+    <button class="test-btn" onclick="testAlbumDetail()">
+        Test Album Detail Page
+    </button>
+    
+    <script>
+        function testAlbumDetail() {
+            const albumData = {
+                id: '2O9VJaLSnwjZ2HPpMaVoPU',
+                spotifyId: '2O9VJaLSnwjZ2HPpMaVoPU',
+                title: 'Work Of Art',
+                artist: 'Asake',
+                imageUrl: 'https://i.scdn.co/image/ab67616d0000b2732c5b7c5b5c5c5c5c5c5c',
+                spotifyUrl: 'https://open.spotify.com/album/2O9VJaLSnwjZ2HPpMaVoPU',
+                releaseDate: '2023-06-16',
+                totalTracks: 14,
+                tracks: []
+            };
+            
+            sessionStorage.setItem('album_2O9VJaLSnwjZ2HPpMaVoPU', JSON.stringify(albumData));
+            window.location.href = 'pages/album-detail.html?id=2O9VJaLSnwjZ2HPpMaVoPU';
+        }
+    </script>
+</body>
+</html>

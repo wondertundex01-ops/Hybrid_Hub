@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Album - Hybrid Entertainment Hub</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-brands/css/uicons-brands.css">
+    <style>
+        .listen-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #1DB954, #1ed760);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .listen-btn:hover {
+            background: linear-gradient(135deg, #1ed760, #1DB954);
+            transform: scale(1.02);
+        }
+    </style>
+</head>
+<body>
+    <header class="main-header">
+        <nav class="nav-container">
+            <div class="logo">
+                <h1><i class="fi fi-rr-music logo-icon"></i> Hybrid Hub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fi fi-rr-home nav-icon"></i> Home</a></li>
+                <li><a href="music.html"><i class="fi fi-rr-music nav-icon"></i> Music</a></li>
+                <li><a href="events.html"><i class="fi fi-rr-calendar nav-icon"></i> Events</a></li>
+                <li><a href="memes.html"><i class="fi fi-rr-laugh nav-icon"></i> Memes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="album-page">
+        <section class="album-header">
+            <div class="album-container">
+                <button class="back-btn" onclick="window.history.back()"><i class="fi fi-rr-arrow-left"></i> Back</button>
+                <div class="album-hero">
+                    <img id="albumArt" src="" alt="Album Art" class="album-hero-image">
+                    <div class="album-info">
+                        <h1 id="albumTitle">Album Title</h1>
+                        <p id="albumArtist" class="album-artist">Artist Name</p>
+                        <p id="albumMeta" class="album-meta"></p>
+                        <button id="albumSyncStatus" class="listen-btn">
+    <i class="fi fi-brands-spotify"></i>
+    Listen Now
+</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        
+        <section class="album-tracks-section">
+            <div class="album-container">
+                <h3 class="mb-md"><i class="fi fi-rr-list-music"></i> Album Tracks</h3>
+                <div id="tracksList" class="tracks-list"></div>
+            </div>
+        </section>
+    </main>
+
+    <div id="musicPlayer" class="music-player hidden">
+        <div class="player-content">
+            <div class="track-info">
+                <img id="playerImage" src="" alt="Album art">
+                <div class="track-details">
+                    <h4 id="playerTitle">-</h4>
+                    <p id="playerArtist">-</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button id="prevBtn" class="control-btn" aria-label="Previous"><i class="fi fi-rr-step-backward"></i></button>
+                <button id="playPauseBtn" class="control-btn" aria-label="Play"><i class="fi fi-rr-play"></i></button>
+                <button id="nextBtn" class="control-btn" aria-label="Next"><i class="fi fi-rr-step-forward"></i></button>
+            </div>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-control">
+                <span><i class="fi fi-rr-volume-up"></i></span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.7">
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/itunes.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/player.js"></script>
+    <script src="../js/motion.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const albumId = urlParams.get('id');
+
+        let currentTracks = [];
+        let baseAlbum = null;
+
+        function isValidSpotifyAlbumId(value) {
+            return /^[A-Za-z0-9]{22}$/.test(String(value || '').trim());
+        }
+
+        function extractSpotifyAlbumIdFromUrl(value) {
+            const text = String(value || '');
+            const match = text.match(/album\/([A-Za-z0-9]{22})/);
+            return match ? match[1] : '';
+        }
+
+        function resolveSpotifyAlbumId(...candidates) {
+            for (const candidate of candidates) {
+                if (!candidate) continue;
+
+                if (typeof candidate === 'object') {
+                    const nested = resolveSpotifyAlbumId(
+                        candidate.spotifyAlbumId,
+                        candidate.spotifyId,
+                        candidate.id,
+                        candidate.spotifyUrl,
+                        candidate.externalUrl
+                    );
+                    if (nested) return nested;
+                    continue;
+                }
+
+                const raw = String(candidate).trim();
+                if (isValidSpotifyAlbumId(raw)) return raw;
+
+                const fromUrl = extractSpotifyAlbumIdFromUrl(raw);
+                if (isValidSpotifyAlbumId(fromUrl)) return fromUrl;
+            }
+
+            return '';
+        }
+
+        function normalizeTitle(value) {
+            return String(value || '')
+                .toLowerCase()
+                .replace(/\(.*?\)|\[.*?\]/g, '')
+                .replace(/[^a-z0-9]/g, '');
+        }
+
+        function toLargeITunesArtwork(url) {
+            if (!url) return '';
+            return url.replace('100x100bb.jpg', '600x600bb.jpg').replace('100x100-75.jpg', '600x600-75.jpg');
+        }
+
+        function setAlbumHeader(data) {
+            document.getElementById('albumTitle').textContent = data.title || 'Unknown Album';
+            document.getElementById('albumArtist').textContent = data.artist || 'Unknown Artist';
+            document.getElementById('albumArt').src = data.imageUrl || '';
+
+            const releaseYear = data.releaseDate ? String(data.releaseDate).slice(0, 4) : '';
+            const trackCount = data.totalTracks ? `${data.totalTracks} tracks` : '';
+            document.getElementById('albumMeta').textContent = [releaseYear, trackCount].filter(Boolean).join(' | ');
+        }
+
+        function setSyncStatus(spotifyUrlOrId) {
+            const statusEl = document.getElementById('albumSyncStatus');
+            if (statusEl && spotifyUrlOrId) {
+                // If it's already a full URL, use it directly
+                if (spotifyUrlOrId.startsWith('https://open.spotify.com/album/')) {
+                    statusEl.onclick = () => window.open(spotifyUrlOrId, '_blank');
+                } else {
+                    // Otherwise, assume it's an ID and construct the URL
+                    statusEl.onclick = () => window.open(`https://open.spotify.com/album/${spotifyUrlOrId}`, '_blank');
+                }
+            }
+        }
+
+        function renderTracks(tracks) {
+            const container = document.getElementById('tracksList');
+            if (!container) return;
+
+            if (!Array.isArray(tracks) || tracks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state-card">
+                        <h4>No tracks found</h4>
+                        <p>Live track list was not available for this album.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tracks.map((track, index) => `
+                <div class="track-item" data-track-index="${index}">
+                    <div class="track-number">${index + 1}</div>
+                    <div class="track-details-info">
+                        <h3 class="track-name">${track.title}</h3>
+                        <p class="track-duration">${track.artist} | ${UI.formatTime((track.duration || 0) / 1000)}</p>
+                    </div>
+                    <button class="play-track-btn" data-track-index="${index}">
+                        <i class="fi fi-rr-play"></i> ${track.previewUrl ? 'Play' : 'No Preview'}
+                    </button>
+                </div>
+            `).join('');
+
+            container.querySelectorAll('.track-item').forEach((item) => {
+                item.addEventListener('click', () => {
+                    const index = parseInt(item.dataset.trackIndex, 10);
+                    Player.setPlaylist(currentTracks, index);
+                    Player.playTrack(currentTracks[index]);
+                });
+            });
+        }
+
+        function mapSpotifyTrack(track, index, fallbackArtist, fallbackImage) {
+            return {
+                spotifyId: track.id || `spotify-track-${index}`,
+                title: track.name || `Track ${index + 1}`,
+                artist: Array.isArray(track.artists) && track.artists.length > 0 ? track.artists[0].name : fallbackArtist,
+                imageUrl: fallbackImage,
+                duration: track.duration_ms || 0,
+                previewUrl: track.preview_url || null
+            };
+        }
+
+        function mapITunesTrack(track, index, fallbackArtist, fallbackImage) {
+            return {
+                spotifyId: `itunes-track-${track.trackId || index}`,
+                title: track.trackName || track.title || `Track ${index + 1}`,
+                artist: track.artistName || track.artist || fallbackArtist,
+                imageUrl: track.artworkUrl100 ? toLargeITunesArtwork(track.artworkUrl100) : fallbackImage,
+                duration: track.trackTimeMillis || track.duration || 0,
+                previewUrl: track.previewUrl || null
+            };
+        }
+
+        function mergeTrackPreviews(spotifyTracks, itunesTracks) {
+            if (!Array.isArray(spotifyTracks) || spotifyTracks.length === 0) {
+                return itunesTracks;
+            }
+
+            const itunesPreviewByName = new Map();
+            itunesTracks.forEach((track) => {
+                itunesPreviewByName.set(normalizeTitle(track.title), track.previewUrl || null);
+            });
+
+            return spotifyTracks.map((track) => {
+                const key = normalizeTitle(track.title);
+                return {
+                    ...track,
+                    previewUrl: track.previewUrl || itunesPreviewByName.get(key) || null
+                };
+            });
+        }
+
+        async function fetchLiveAlbumData() {
+            const live = {
+                title: baseAlbum.title,
+                artist: baseAlbum.artist,
+                imageUrl: baseAlbum.imageUrl || '',
+                releaseDate: baseAlbum.releaseDate || '',
+                totalTracks: baseAlbum.totalTracks || 0,
+                spotifyAlbumId: resolveSpotifyAlbumId(baseAlbum, albumId),
+                tracks: []
+            };
+
+            let spotifyTracks = [];
+            let itunesTracks = [];
+
+            try {
+                const spotifyAlbum = await API.getAlbum(baseAlbum.artist, baseAlbum.title);
+                if (spotifyAlbum && spotifyAlbum.id) {
+                    live.spotifyAlbumId = spotifyAlbum.id;
+                    live.title = spotifyAlbum.name || live.title;
+                    live.artist = Array.isArray(spotifyAlbum.artists) && spotifyAlbum.artists.length > 0
+                        ? spotifyAlbum.artists[0].name
+                        : live.artist;
+                    live.imageUrl = Array.isArray(spotifyAlbum.images) && spotifyAlbum.images.length > 0
+                        ? spotifyAlbum.images[0].url
+                        : live.imageUrl;
+                    live.releaseDate = spotifyAlbum.release_date || live.releaseDate;
+                    live.totalTracks = spotifyAlbum.total_tracks || live.totalTracks;
+
+                    const spotifyTrackPayload = await API.getAlbumTracks(spotifyAlbum.id);
+                    if (Array.isArray(spotifyTrackPayload)) {
+                        spotifyTracks = spotifyTrackPayload.map((track, index) =>
+                            mapSpotifyTrack(track, index, live.artist, live.imageUrl)
+                        );
+                    }
+                }
+            } catch (error) {
+                console.warn('Spotify album lookup failed:', error);
+            }
+
+            try {
+                const itunesAlbum = await iTunesAPI.fetchAlbum(baseAlbum.artist, baseAlbum.title);
+                if (itunesAlbum && itunesAlbum.collectionId) {
+                    live.imageUrl = live.imageUrl || toLargeITunesArtwork(itunesAlbum.artworkUrl100);
+                    live.releaseDate = live.releaseDate || itunesAlbum.releaseDate;
+                    live.totalTracks = live.totalTracks || itunesAlbum.trackCount || 0;
+
+                    const itunesTrackPayload = await iTunesAPI.fetchTracks(itunesAlbum.collectionId);
+                    if (Array.isArray(itunesTrackPayload)) {
+                        itunesTracks = itunesTrackPayload.map((track, index) =>
+                            mapITunesTrack(track, index, live.artist, live.imageUrl)
+                        );
+                    }
+                }
+            } catch (error) {
+                console.warn('iTunes album lookup failed:', error);
+            }
+
+            live.tracks = mergeTrackPreviews(spotifyTracks, itunesTracks);
+
+            if (live.tracks.length === 0 && Array.isArray(baseAlbum.tracks)) {
+                live.tracks = baseAlbum.tracks.map((track, index) => ({
+                    spotifyId: track.spotifyId || track.id || `fallback-track-${index}`,
+                    title: track.title || `Track ${index + 1}`,
+                    artist: track.artist || live.artist,
+                    imageUrl: track.imageUrl || live.imageUrl,
+                    duration: track.duration || 0,
+                    previewUrl: track.previewUrl || null
+                }));
+            }
+
+            return live;
+        }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            if (!albumId) {
+                window.location.href = 'music.html';
+                return;
+            }
+
+            const storedAlbum = sessionStorage.getItem(`album_${albumId}`);
+            if (!storedAlbum) {
+                window.location.href = 'music.html';
+                return;
+            }
+
+            try {
+                baseAlbum = JSON.parse(storedAlbum);
+            } catch (error) {
+                console.error('Invalid stored album data:', error);
+                window.location.href = 'music.html';
+                return;
+            }
+
+            setAlbumHeader(baseAlbum);
+            // setSyncStatus will be called after Spotify ID is resolved
+
+            const liveAlbum = await fetchLiveAlbumData();
+            setAlbumHeader(liveAlbum);
+
+            currentTracks = liveAlbum.tracks;
+            renderTracks(currentTracks);
+
+            // Try to get Spotify URL from the album data
+            let spotifyUrl = baseAlbum.spotifyUrl || liveAlbum.spotifyUrl;
+            
+            if (!spotifyUrl && baseAlbum.spotifyId) {
+                spotifyUrl = `https://open.spotify.com/album/${baseAlbum.spotifyId}`;
+            } else if (!spotifyUrl && liveAlbum.spotifyAlbumId) {
+                spotifyUrl = `https://open.spotify.com/album/${liveAlbum.spotifyAlbumId}`;
+            }
+
+            if (spotifyUrl) {
+                setSyncStatus(spotifyUrl);
+            } else {
+                console.warn('No Spotify URL found for album:', { baseAlbum, liveAlbum });
+            }
+        });
+    </script>
+</body>
+</html>

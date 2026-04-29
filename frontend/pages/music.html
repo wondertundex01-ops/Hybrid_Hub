@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music - Hybrid Entertainment Hub</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-solid-rounded/css/uicons-solid-rounded.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-brands/css/uicons-brands.css">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="nav-container">
+            <div class="logo">
+                <h1><i class="fi fi-rr-music logo-icon"></i> Hybrid Hub</h1>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="index.html"><i class="fi fi-rr-home nav-icon"></i> Home</a></li>
+                <li><a href="music.html" class="active"><i class="fi fi-rr-music nav-icon"></i> Music</a></li>
+                <li><a href="albums.html"><i class="fi fi-rr-album nav-icon"></i> Albums</a></li>
+                <li><a href="events.html"><i class="fi fi-rr-calendar nav-icon"></i> Events</a></li>
+                <li><a href="memes.html"><i class="fi fi-rr-laugh nav-icon"></i> Memes</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="music-page">
+        <section class="page-header">
+            <h2><i class="fi fi-rr-music"></i> Discover Amazing Music</h2>
+            <div class="search-container">
+                <input type="text" id="musicSearch" placeholder="Search for songs, artists, albums..." class="search-input">
+                <button id="searchBtn" class="search-btn"><i class="fi fi-rr-search"></i> Search</button>
+            </div>
+        </section>
+
+        <section class="content-section">
+            <div class="filter-tabs">
+                <button class="tab-btn active" data-filter="trending">Trending</button>
+                <button class="tab-btn" data-filter="latest-live">Latest (Live)</button>
+                <button class="tab-btn" data-filter="pop">Pop</button>
+                <button class="tab-btn" data-filter="hip-hop">Hip Hop</button>
+                <button class="tab-btn" data-filter="afrobeats">Afrobeats</button>
+            </div>
+            <p id="musicLiveStatus" class="music-live-status">Showing trending albums</p>
+
+            <div id="musicGrid" class="music-grid">
+                <!-- Music albums will be loaded here -->
+            </div>
+            <div id="loadingIndicator" class="loading-indicator hidden">
+                <div class="spinner"></div>
+                <p>Loading music...</p>
+            </div>
+        </section>
+    </main>
+
+    <div id="musicPlayer" class="music-player hidden">
+        <div class="player-content">
+            <div class="track-info">
+                <img id="playerImage" src="" alt="Album art">
+                <div class="track-details">
+                    <h4 id="playerTitle">-</h4>
+                    <p id="playerArtist">-</p>
+                </div>
+            </div>
+            <div class="player-controls">
+                <button id="prevBtn" class="control-btn" aria-label="Previous"><i class="fi fi-rr-step-backward"></i></button>
+                <button id="playPauseBtn" class="control-btn" aria-label="Play"><i class="fi fi-rr-play"></i></button>
+                <button id="nextBtn" class="control-btn" aria-label="Next"><i class="fi fi-rr-step-forward"></i></button>
+            </div>
+            <div class="progress-container">
+                <div id="progressBar" class="progress-bar">
+                    <div id="progressFill" class="progress-fill"></div>
+                </div>
+                <div class="time-display">
+                    <span id="currentTime">0:00</span>
+                    <span id="duration">0:00</span>
+                </div>
+            </div>
+            <div class="volume-control">
+                <span><i class="fi fi-rr-volume-up"></i></span>
+                <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="0.7">
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/api.js"></script>
+    <script src="../js/itunes.js"></script>
+    <script src="../js/ui.js"></script>
+    <script src="../js/player.js"></script>
+    <script src="../js/motion.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            let currentTracks = [];
+            let eventSource = null;
+            let localRealtimeTimer = null;
+
+            const curatedAlbums = [
+                { id: 'curated-1', title: 'Work Of Art', artist: 'Asake', imageUrl: '../../Cover/download (12).jpg', releaseDate: '2023-06-16', totalTracks: 14, genres: ['afrobeats', 'trending'] },
+                { id: 'curated-2', title: 'Made In Lagos', artist: 'Wizkid', imageUrl: '../../Cover/download (13).jpg', releaseDate: '2020-10-29', totalTracks: 14, genres: ['afrobeats', 'trending'] },
+                { id: 'curated-3', title: 'Timeless', artist: 'Davido', imageUrl: '../../Cover/download (14).jpg', releaseDate: '2023-03-31', totalTracks: 17, genres: ['afrobeats', 'trending'] },
+                { id: 'curated-4', title: 'I Told Them...', artist: 'Burna Boy', imageUrl: '../../Cover/download (15).jpg', releaseDate: '2023-08-25', totalTracks: 15, genres: ['afrobeats', 'trending'] },
+                { id: 'curated-5', title: 'Rave and Roses', artist: 'Rema', imageUrl: '../../Cover/download (16).jpg', releaseDate: '2022-03-25', totalTracks: 16, genres: ['afrobeats', 'trending'] },
+                { id: 'curated-6', title: 'Boy Alone', artist: 'Omah Lay', imageUrl: '', releaseDate: '2022-07-15', totalTracks: 14, genres: ['afrobeats'] },
+                { id: 'curated-7', title: 'The Year I Turned 21', artist: 'Ayra Starr', imageUrl: '', releaseDate: '2024-05-31', totalTracks: 15, genres: ['afrobeats', 'pop'] },
+                { id: 'curated-8', title: 'Born In The Wild', artist: 'Tems', imageUrl: '', releaseDate: '2024-06-07', totalTracks: 18, genres: ['afrobeats', 'pop'] },
+                { id: 'curated-9', title: 'GUTS', artist: 'Olivia Rodrigo', imageUrl: '', releaseDate: '2023-09-08', totalTracks: 12, genres: ['pop'] },
+                { id: 'curated-10', title: 'Midnights', artist: 'Taylor Swift', imageUrl: '', releaseDate: '2022-10-21', totalTracks: 13, genres: ['pop'] },
+                { id: 'curated-11', title: 'UTOPIA', artist: 'Travis Scott', imageUrl: '', releaseDate: '2023-07-28', totalTracks: 19, genres: ['hip-hop'] },
+                { id: 'curated-12', title: 'For All The Dogs', artist: 'Drake', imageUrl: '', releaseDate: '2023-10-06', totalTracks: 23, genres: ['hip-hop'] }
+            ];
+
+            const genreLabels = {
+                trending: 'Trending',
+                latest: 'Latest',
+                pop: 'Pop',
+                'hip-hop': 'Hip Hop',
+                afrobeats: 'Afrobeats'
+            };
+
+            function setLiveStatus(text, isLive = false) {
+                const statusEl = document.getElementById('musicLiveStatus');
+                if (!statusEl) return;
+                statusEl.textContent = text;
+                statusEl.classList.toggle('is-live', isLive);
+            }
+
+            function normalizeTrack(item, index = 0) {
+                const id = String(item.spotifyId || item.id || `track-${Date.now()}-${index}`);
+                return {
+                    spotifyId: id,
+                    id,
+                    title: item.title || item.name || item.album || 'Untitled',
+                    artist: item.artist || item.artistName || 'Unknown Artist',
+                    album: item.album || item.title || item.name || 'Untitled Album',
+                    imageUrl: item.imageUrl || item.artworkUrl100 || item.artworkUrl60 || '',
+                    duration: item.duration || item.trackTimeMillis || (item.totalTracks ? item.totalTracks * 180000 : 180000),
+                    totalTracks: item.totalTracks || item.trackCount || 0,
+                    releaseDate: item.releaseDate || item.release_date || '',
+                    genres: item.genres || []
+                };
+            }
+
+            function normalizePayload(payload) {
+                if (Array.isArray(payload)) {
+                    return payload.map((item, index) => normalizeTrack(item, index));
+                }
+                if (payload && Array.isArray(payload.data)) {
+                    return payload.data.map((item, index) => normalizeTrack(item, index));
+                }
+                return [];
+            }
+
+            function shuffle(items) {
+                const list = [...items];
+                for (let i = list.length - 1; i > 0; i -= 1) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [list[i], list[j]] = [list[j], list[i]];
+                }
+                return list;
+            }
+
+            function fallbackTracksByGenre(genre) {
+                const normalizedGenre = genre === 'latest-live' ? 'latest' : genre;
+                let filtered = curatedAlbums;
+
+                if (normalizedGenre === 'pop' || normalizedGenre === 'hip-hop' || normalizedGenre === 'afrobeats') {
+                    filtered = curatedAlbums.filter(album => album.genres.includes(normalizedGenre));
+                }
+                if (normalizedGenre === 'latest') {
+                    filtered = [...curatedAlbums].sort((a, b) => new Date(b.releaseDate) - new Date(a.releaseDate));
+                }
+
+                return shuffle(filtered).map((album, index) => normalizeTrack(album, index));
+            }
+
+            function ensureCoverage(primaryTracks, genre) {
+                const minimumCards = 12;
+                const combined = [...primaryTracks, ...fallbackTracksByGenre(genre)];
+                const uniqueMap = new Map();
+
+                combined.forEach((track, index) => {
+                    const key = `${(track.album || track.title || '').toLowerCase()}-${(track.artist || '').toLowerCase()}-${track.spotifyId || index}`;
+                    if (!uniqueMap.has(key)) {
+                        uniqueMap.set(key, normalizeTrack(track, index));
+                    }
+                });
+
+                const unique = [...uniqueMap.values()];
+                return unique.length >= minimumCards ? unique.slice(0, minimumCards) : unique;
+            }
+
+            function closeStreams() {
+                if (eventSource) {
+                    eventSource.close();
+                    eventSource = null;
+                }
+                if (localRealtimeTimer) {
+                    clearInterval(localRealtimeTimer);
+                    localRealtimeTimer = null;
+                }
+            }
+
+            function startLocalRealtime(genre) {
+                closeStreams();
+                const tick = () => {
+                    const tracks = ensureCoverage(fallbackTracksByGenre(genre), genre);
+                    currentTracks = tracks;
+                    UI.renderMusicGrid(tracks, 'musicGrid');
+                    setLiveStatus(`Live updates (${genreLabels[genre] || genre}) | fallback feed | ${new Date().toLocaleTimeString()}`, true);
+                    UI.hideLoading('loadingIndicator');
+                };
+                tick();
+                localRealtimeTimer = setInterval(tick, 10000);
+            }
+
+            async function loadMusic(filter) {
+                try {
+                    closeStreams();
+                    UI.showLoading('loadingIndicator');
+
+                    let response;
+                    if (filter === 'trending') {
+                        response = await API.getFeaturedAlbums(24);
+                    } else if (filter === 'latest') {
+                        response = await API.getLatestSongs(24);
+                    } else {
+                        response = await API.getTrendingMusic();
+                    }
+
+                    const tracks = ensureCoverage(normalizePayload(response), filter);
+                    currentTracks = tracks;
+                    UI.renderMusicGrid(tracks, 'musicGrid');
+                    setLiveStatus(`Showing ${genreLabels[filter] || filter} albums`);
+                } catch (error) {
+                    console.error('Error loading music:', error);
+                    currentTracks = ensureCoverage([], filter);
+                    UI.renderMusicGrid(currentTracks, 'musicGrid');
+                    setLiveStatus(`Showing ${genreLabels[filter] || filter} albums (offline fallback)`);
+                } finally {
+                    UI.hideLoading('loadingIndicator');
+                }
+            }
+
+            function loadRealtimeMusic(genre) {
+                closeStreams();
+                UI.showLoading('loadingIndicator');
+                setLiveStatus(`Connecting live ${genreLabels[genre] || genre} feed...`, true);
+
+                const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1' || window.location.protocol === 'file:';
+                const sseUrl = isLocalhost
+                    ? `http://localhost:3000/api/music/realtime?genre=${genre}`
+                    : `${window.location.origin}/api/music/realtime?genre=${genre}`;
+
+                eventSource = new EventSource(sseUrl);
+
+                eventSource.onmessage = function onMessage(event) {
+                    try {
+                        const data = JSON.parse(event.data);
+                        if (data && data.success) {
+                            const tracks = ensureCoverage(normalizePayload(data), genre);
+                            currentTracks = tracks;
+                            UI.renderMusicGrid(tracks, 'musicGrid');
+                            setLiveStatus(`Live ${genreLabels[genre] || genre} feed | updated ${new Date().toLocaleTimeString()}`, true);
+                            UI.hideLoading('loadingIndicator');
+                        }
+                    } catch (parseError) {
+                        console.error('Error parsing realtime data:', parseError);
+                    }
+                };
+
+                eventSource.onerror = function onError() {
+                    console.error('SSE connection error, switching to fallback realtime feed');
+                    startLocalRealtime(genre);
+                };
+            }
+
+            async function searchMusic(query) {
+                try {
+                    closeStreams();
+                    UI.showLoading('loadingIndicator');
+                    const response = await API.searchMusic(query);
+                    const tracks = ensureCoverage(normalizePayload(response), 'trending');
+                    currentTracks = tracks;
+                    UI.renderMusicGrid(tracks, 'musicGrid');
+                    setLiveStatus(`Search results for "${query}"`);
+                } catch (error) {
+                    console.error('Error searching music:', error);
+                    const fallback = ensureCoverage([], 'trending');
+                    currentTracks = fallback;
+                    UI.renderMusicGrid(fallback, 'musicGrid');
+                    setLiveStatus(`Search fallback for "${query}"`);
+                } finally {
+                    UI.hideLoading('loadingIndicator');
+                }
+            }
+
+            await loadMusic('trending');
+
+            document.getElementById('musicSearch').addEventListener('keypress', async (e) => {
+                if (e.key === 'Enter') {
+                    const query = e.target.value.trim();
+                    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                    if (query) {
+                        await searchMusic(query);
+                    } else {
+                        document.querySelector('[data-filter="trending"]').classList.add('active');
+                        await loadMusic('trending');
+                    }
+                }
+            });
+
+            document.getElementById('searchBtn').addEventListener('click', async () => {
+                const query = document.getElementById('musicSearch').value.trim();
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+                if (query) {
+                    await searchMusic(query);
+                } else {
+                    document.querySelector('[data-filter="trending"]').classList.add('active');
+                    await loadMusic('trending');
+                }
+            });
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.addEventListener('click', async () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+
+                    const filter = btn.dataset.filter;
+                    if (filter === 'trending') {
+                        await loadMusic('trending');
+                    } else if (filter === 'latest-live') {
+                        loadRealtimeMusic('latest');
+                    } else {
+                        loadRealtimeMusic(filter);
+                    }
+                });
+            });
+
+            document.addEventListener('click', (e) => {
+                const albumCard = e.target.closest('.music-card');
+                if (!albumCard) return;
+
+                const trackId = albumCard.dataset.trackId;
+                const track = currentTracks.find(t => String(t.spotifyId || t.id) === String(trackId));
+                if (!track) return;
+
+                const albumData = {
+                    spotifyId: track.spotifyId || track.id,
+                    title: track.album || track.title,
+                    artist: track.artist,
+                    imageUrl: track.imageUrl,
+                    tracks: track.tracks || currentTracks,
+                    releaseDate: track.releaseDate || new Date().toISOString(),
+                    genres: track.genres && track.genres.length > 0 ? track.genres : ['Afrobeats']
+                };
+
+                sessionStorage.setItem(`album_${trackId}`, JSON.stringify(albumData));
+                window.location.href = `album-detail.html?id=${trackId}`;
+            });
+
+            window.addEventListener('beforeunload', () => {
+                closeStreams();
+            });
+        });
+    </script>
+    <script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+    <script>AOS.init({ duration: 800, once: true, offset: 50 });</script>
+</body>
+</html>

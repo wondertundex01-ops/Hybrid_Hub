@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API Test - Hybrid Hub</title>
+    <link rel="stylesheet" href="../css/global.css">
+    <link rel="stylesheet" href="../css/animations.css">
+    <link rel="stylesheet" href="https://cdn-uicons.flaticon.com/2.1.0/uicons-regular-rounded/css/uicons-regular-rounded.css">
+    <style>
+        body {
+            min-height: 100vh;
+            padding: 2.5rem 1.25rem;
+            background: linear-gradient(135deg, #0d1b14 0%, #1a3d2e 100%);
+        }
+
+        .api-wrap {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: rgba(26, 61, 46, 0.88);
+            border: 1px solid rgba(255, 140, 0, 0.2);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.28);
+        }
+
+        .api-wrap h1 {
+            font-size: 2rem;
+            margin-bottom: 0.8rem;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .api-wrap h2 {
+            margin-top: 1.5rem;
+            margin-bottom: 0.6rem;
+            color: var(--primary-orange);
+        }
+
+        pre {
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 10px;
+            padding: 1rem;
+            overflow: auto;
+            border: 1px solid rgba(255, 140, 0, 0.18);
+            max-height: 360px;
+        }
+    </style>
+    <script src="../js/api.js"></script>
+</head>
+<body>
+    <main class="api-wrap page-shell">
+        <h1><i class="fi fi-rr-cloud-check"></i> API Test Results</h1>
+        <div id="results"></div>
+    </main>
+
+    <script src="../js/motion.js"></script>
+    <script>
+        async function testAPI() {
+            const results = document.getElementById('results');
+
+            try {
+                results.innerHTML = '<p><i class="fi fi-rr-spinner"></i> Testing API...</p>';
+
+                const data = await API.discover({ limit: 5 });
+
+                results.innerHTML = `
+                    <h2><i class="fi fi-rr-music"></i> Latest Songs (${data.songs.length})</h2>
+                    <pre>${JSON.stringify(data.songs, null, 2)}</pre>
+
+                    <h2><i class="fi fi-rr-disc"></i> Featured Albums (${data.albums.length})</h2>
+                    <pre>${JSON.stringify(data.albums, null, 2)}</pre>
+
+                    <h2><i class="fi fi-rr-laugh"></i> Trending Memes (${data.memes.length})</h2>
+                    <pre>${JSON.stringify(data.memes, null, 2)}</pre>
+                `;
+            } catch (error) {
+                results.innerHTML = `<p style="color: #ff6b35;"><i class="fi fi-rr-exclamation"></i> Error: ${error.message}</p>`;
+            }
+        }
+
+        testAPI();
+    </script>
+</body>
+</html>
